@@ -56,14 +56,23 @@
     if (name !== 'app') {
       var ask = new XMLHttpRequest()
       ask.open('GET', address)
-      ask.timeout = 9000 * (n + 1)
+      // Given up only when nothing has come for a while. On a slow line a song takes most of a minute, and called off
+      // half way it would begin again from nothing, for ever.
+      var wait
+      function still() {
+        clearTimeout(wait)
+        wait = setTimeout(function () { ask.abort(); end(false) }, 9000 * Math.min(3, n + 1))
+      }
+      ask.onprogress = still
+      still()
       ask.onload = function () {
+        clearTimeout(wait)
         if (ask.status !== 200) return end(false)
         s.text = ask.responseText
         document.head.appendChild(s)
         end(true)
       }
-      ask.onerror = ask.ontimeout = function () { end(false) }
+      ask.onerror = function () { clearTimeout(wait); end(false) }
       return ask.send()
     }
     var timer = setTimeout(function () { end(false) }, 9000 * (n + 1))
@@ -93,6 +102,6 @@
   }
   get('app', 0)
   setTimeout(slow, 20000)
-})("mydvqi5s", ["art-snow","art-words","song-a","art-crane","art-tower","art-fire","art-beasts","art-snowGrand","song-b","song-c"])</script>
+})("mydw2a3g", ["art-snow","art-words","song-a","art-crane","art-tower","art-fire","art-beasts","art-snowGrand","song-b","song-c"])</script>
   </body>
 </html>
